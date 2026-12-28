@@ -243,13 +243,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 className="w-full rounded-xl border border-border bg-canvas px-3 py-2.5 text-xs text-white outline-none focus:border-accent"
               >
                 <option value="none">None (Anonymous)</option>
-                <option value="chrome">Use Chrome Cookies</option>
-                <option value="edge">Use Microsoft Edge Cookies</option>
-                <option value="firefox">Use Firefox Cookies</option>
+                <option value="file">Use cookies.txt File (Recommended for Chrome / Edge)</option>
+                <option value="firefox">Use Firefox Cookies (Works while open)</option>
+                <option value="chrome">Use Chrome Cookies (Often blocked on Windows Chrome 127+)</option>
+                <option value="edge">Use Microsoft Edge Cookies (Must close Edge on Windows)</option>
                 <option value="brave">Use Brave Cookies</option>
                 <option value="opera">Use Opera Cookies</option>
-                <option value="file">Use cookies.txt File</option>
               </select>
+
+              {(draft.cookies_source === 'chrome' || draft.cookies_source === 'edge') && (
+                <div className="mt-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-amber-200">
+                  <strong>Windows note:</strong> Chrome 127+ and Edge lock and App-Bound-encrypt their cookie database while open. If you see <em>Could not copy cookie database</em>, switch to <strong>Use cookies.txt File</strong> (export once from Chrome/Edge) or <strong>Use Firefox Cookies</strong>.
+                </div>
+              )}
 
               {draft.cookies_source === 'file' && (
                 <div className="mt-2 flex gap-2">
