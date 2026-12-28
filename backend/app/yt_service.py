@@ -3,6 +3,7 @@ from __future__ import annotations
 import contextlib
 import os
 import re
+import shutil
 import tempfile
 from pathlib import Path
 from typing import Any, Callable, Iterator, Optional
@@ -256,6 +257,26 @@ def temporary_cookie_file(cookies_text: Optional[str]) -> Iterator[Optional[str]
                 pass
 
 
+def _detect_js_runtimes() -> dict[str, dict[str, str]]:
+    """Enable installed JS runtimes (node, deno, bun, quickjs) for yt-dlp EJS challenge solving."""
+    runtimes: dict[str, dict[str, str]] = {}
+    for name in ("deno", "node", "bun", "quickjs"):
+        exe = shutil.which(name)
+        if exe:
+            runtimes[name] = {"path": exe}
+    if not runtimes:
+        runtimes["node"] = {}
+    return runtimes
+
+
+def _apply_common_ydl_opts(ydl_opts: dict[str, Any]) -> None:
+    ffmpeg_path = get_ffmpeg_path()
+    if ffmpeg_path:
+        ydl_opts["ffmpeg_location"] = ffmpeg_path
+    ydl_opts["js_runtimes"] = _detect_js_runtimes()
+    ydl_opts["remote_components"] = ["ejs:github"]
+
+
 def _apply_cookie_opts(
     ydl_opts: dict[str, Any],
     settings: Optional[AppSettings],
@@ -329,6 +350,7 @@ def inspect_url(
         "skip_download": True,
         "ignoreerrors": inspect_as_playlist,
     }
+    _apply_common_ydl_opts(ydl_opts)
     _apply_cookie_opts(ydl_opts, settings, cookie_file_override=cookie_file_override)
 
     if inspect_as_playlist:
@@ -522,10 +544,8 @@ def build_ydl_download_opts(
         "retries": 5,
         "fragment_retries": 5,
     }
+    _apply_common_ydl_opts(ydl_opts)
     _apply_cookie_opts(ydl_opts, settings, cookie_file_override=cookie_file_override)
-
-    if ffmpeg_path:
-        ydl_opts["ffmpeg_location"] = ffmpeg_path
 
     if options.mode == DownloadMode.audio:
         ydl_opts["format"] = "bestaudio/best"
