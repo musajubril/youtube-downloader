@@ -179,7 +179,9 @@ All endpoints are served under `/api/*` by FastAPI ([backend/app/main.py](backen
 ```text
 youtube-downloader/
 ├── vercel.json                        # Vercel Services config (Vite frontend + FastAPI backend)
-├── start.bat                          # One-click Windows launcher (builds frontend if needed & runs server)
+├── start.bat                          # One-click Windows launcher (auto-setup, starts server & opens browser)
+├── start.sh                           # One-click macOS/Linux launcher (auto-setup, starts server & opens browser)
+├── create-shortcut.bat                # Optional Windows Desktop shortcut creator for TubeVault
 ├── .gitignore                         # Excludes .venv, node_modules, dist, settings.json, cookies.txt
 ├── README.md                          # Project documentation
 ├── backend/
@@ -222,7 +224,16 @@ youtube-downloader/
 - **Node.js 20+** and **npm**
 - *(No separate FFmpeg or `yt-dlp` installation required — both are installed inside the Python virtual environment.)*
 
-### 1. First-Time Setup
+### 1. One-Click Run (Recommended — Auto-Installs on First Launch)
+
+**Windows:** Double-click **`start.bat`** (or run `start.bat` in terminal).  
+**macOS / Linux:** Run `./start.sh` (make executable first with `chmod +x start.sh`).
+
+On first launch, the script automatically creates `backend/.venv`, installs Python dependencies (including `yt-dlp` and bundled FFmpeg), builds `frontend/dist`, starts the local server at **http://127.0.0.1:8000**, and opens your browser once the server is ready. If TubeVault is already running, it simply opens the browser tab.
+
+*(Optional on Windows: double-click **`create-shortcut.bat`** once to put a clickable **TubeVault** icon on your Desktop.)*
+
+### 2. Manual Setup (Optional)
 
 ```powershell
 # Backend setup
@@ -235,16 +246,6 @@ cd ..\frontend
 npm install
 npm run build
 ```
-
-### 2. One-Click Run (Windows)
-
-From the repository root, double-click **`start.bat`** or run:
-
-```cmd
-start.bat
-```
-
-TubeVault starts at **http://127.0.0.1:8000** and opens automatically in your browser.
 
 ### 3. Development Mode (Hot Reload)
 
