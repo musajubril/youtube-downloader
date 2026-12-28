@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 import json
 import os
 import shutil
@@ -40,6 +41,20 @@ class AppSettings(BaseModel):
         description="none | chrome | edge | firefox | brave | opera | file",
     )
     cookies_file: Optional[str] = Field(default=None)
+
+
+def get_env_cookies_text() -> Optional[str]:
+    """Optional user-configured YouTube cookies via private environment variable."""
+    b64 = (os.environ.get("YOUTUBE_COOKIES_B64") or "").strip()
+    if b64:
+        try:
+            decoded = base64.b64decode(b64).decode("utf-8", errors="replace").strip()
+            if decoded:
+                return decoded
+        except Exception:
+            pass
+    raw = (os.environ.get("YOUTUBE_COOKIES_TXT") or "").strip()
+    return raw or None
 
 
 def get_ffmpeg_path() -> Optional[str]:

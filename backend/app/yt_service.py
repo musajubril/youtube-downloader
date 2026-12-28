@@ -284,7 +284,7 @@ def _apply_cookie_opts(
         ydl_opts["cookiefile"] = str(cookie_path)
 
 
-def format_friendly_yt_error(raw_error: str) -> str:
+def format_friendly_yt_error(raw_error: str, is_hosted: bool = False) -> str:
     cleaned = re.sub(r"\x1b\[[0-9;]*m", "", raw_error or "").strip()
     lower = cleaned.lower()
     if "could not copy" in lower and "cookie" in lower:
@@ -298,6 +298,11 @@ def format_friendly_yt_error(raw_error: str) -> str:
             "Use Firefox cookies or export a cookies.txt file in Settings instead."
         )
     if "sign in" in lower or "confirm you’re not a bot" in lower or "confirm you're not a bot" in lower:
+        if is_hosted:
+            return (
+                "YouTube requires a signed-in session for cloud server IPs. "
+                "Click Cookie Settings, load an exported Netscape cookies.txt file from your signed-in YouTube browser tab, and click Save Settings."
+            )
         return (
             f"{cleaned} — Open Settings → YouTube Cookies and select Firefox or a cookies.txt file "
             "exported from your signed-in YouTube browser session."

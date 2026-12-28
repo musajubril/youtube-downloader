@@ -161,3 +161,4 @@ class SystemStatusResponse(BaseModel):
     download_dir: str
     max_concurrent_downloads: int
     hosted: bool = False
+    env_cookies_configured: bool = False

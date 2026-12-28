@@ -274,8 +274,8 @@ YouTube periodically asks anonymous or cloud datacenter requests to sign in (`Si
   2. Open **Settings → YouTube Cookies → Use cookies.txt File**, click **Browse**, select the file, and save.
   - *(Alternatively, if you use **Firefox**, selecting **Use Firefox Cookies** works directly without exporting. Chrome and Edge on Windows lock and App-Bound-encrypt their cookie databases while open, so `cookies.txt` or Firefox is more reliable.)*
 - **Vercel Cloud Mode**:
-  1. Open **Settings → YouTube cookies.txt** and click **Load .txt file** (or paste the contents).
-  2. Cookies are kept strictly in your browser's `localStorage`, sent per request over HTTPS, written to an ephemeral temp file only for the duration of that call, and immediately deleted.
+  1. Open **Settings → YouTube cookies.txt** and click **Load .txt file** (or paste the contents) and press **Save Settings**. Cookies are kept strictly in your browser's `localStorage`, sent per request over HTTPS, written to an ephemeral temp file only for the duration of that call, and immediately deleted.
+  2. *(Optional for personal deployments)* You can also set a private `YOUTUBE_COOKIES_B64` (base64-encoded `cookies.txt`) environment variable in your Vercel project settings so your hosted personal instance authenticates automatically without re-uploading per browser.
 
 ---
 

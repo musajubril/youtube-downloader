@@ -158,4 +158,5 @@ export interface SystemStatus {
   download_dir: string;
   max_concurrent_downloads: number;
   hosted: boolean;
+  env_cookies_configured?: boolean;
 }

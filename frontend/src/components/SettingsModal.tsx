@@ -169,11 +169,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           )}
 
           {isHosted ? (
-            <div>
-              <div className="mb-1.5 flex items-center justify-between gap-2">
-                <label className="text-xs font-medium text-slate-300">
-                  YouTube cookies.txt (Stored only in your browser)
-                </label>
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <label className="text-xs font-medium text-slate-300">
+                    YouTube cookies.txt
+                  </label>
+                  {cookiesDraft.trim() ? (
+                    <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300">
+                      Loaded ({cookiesDraft.trim().split(/\r?\n/).filter((l) => l && !l.startsWith('#')).length} cookies)
+                    </span>
+                  ) : status?.env_cookies_configured ? (
+                    <span className="rounded bg-indigo-500/15 px-1.5 py-0.5 font-mono text-[10px] text-indigo-300">
+                      Server env active
+                    </span>
+                  ) : null}
+                </div>
                 <label className="cursor-pointer rounded-lg border border-border bg-elevated px-2.5 py-1 text-[11px] font-medium text-slate-200 transition hover:border-slate-500 hover:text-white">
                   Load .txt file
                   <input
@@ -199,10 +210,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 placeholder="# Netscape HTTP Cookie File&#10;.youtube.com	TRUE	/	TRUE	..."
                 className="w-full rounded-xl border border-border bg-canvas p-3 font-mono text-[11px] text-white placeholder-slate-600 outline-none focus:border-accent"
               />
-              <div className="mt-1 flex items-center justify-between gap-2">
-                <p className="text-[11px] text-slate-500">
-                  Optional: if YouTube asks to sign in, load an exported Netscape cookies.txt file. Sent per request and never stored on the server.
-                </p>
+              <div className="flex items-start justify-between gap-2 text-[11px] leading-relaxed text-slate-400">
+                <ol className="list-decimal space-y-0.5 pl-4">
+                  <li>Sign in to <code className="font-mono text-slate-300">youtube.com</code> in your browser.</li>
+                  <li>Export Netscape <code className="font-mono text-slate-300">cookies.txt</code> (e.g. with <em>Get cookies.txt LOCALLY</em>).</li>
+                  <li>Click <strong>Load .txt file</strong> above and press <strong>Save Settings</strong>. Stored only in your browser.</li>
+                </ol>
                 {cookiesDraft && (
                   <button
                     type="button"

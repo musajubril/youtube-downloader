@@ -19,7 +19,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from .config import IS_HOSTED, AppSettings, get_ffmpeg_path
+from .config import IS_HOSTED, AppSettings, get_env_cookies_text, get_ffmpeg_path
 from .download_manager import download_manager
 from .models import (
     DirectDownloadRequest,
@@ -67,6 +67,7 @@ def get_status() -> SystemStatusResponse:
         download_dir=download_manager.settings.download_dir,
         max_concurrent_downloads=download_manager.settings.max_concurrent_downloads,
         hosted=IS_HOSTED,
+        env_cookies_configured=bool(get_env_cookies_text()),
     )
 
 
@@ -85,8 +86,10 @@ def put_settings(settings: AppSettings) -> AppSettings:
 
 @app.post("/api/inspect", response_model=InspectResponse)
 async def api_inspect(req: InspectRequest) -> InspectResponse:
+    effective_cookies = (req.cookies_text or "").strip() or get_env_cookies_text()
+
     def _run() -> InspectResponse:
-        with temporary_cookie_file(req.cookies_text) as cookie_path:
+        with temporary_cookie_file(effective_cookies) as cookie_path:
             return inspect_url(
                 req.url,
                 req.force_single,
@@ -97,7 +100,7 @@ async def api_inspect(req: InspectRequest) -> InspectResponse:
     try:
         return await asyncio.to_thread(_run)
     except Exception as exc:
-        msg = format_friendly_yt_error(str(exc))
+        msg = format_friendly_yt_error(str(exc), is_hosted=IS_HOSTED)
         raise HTTPException(status_code=400, detail=msg or "Failed to inspect URL") from exc
 
 
@@ -143,7 +146,8 @@ async def direct_download(req: DirectDownloadRequest) -> StreamingResponse:
             final_files.append(fp)
 
     def _download_sync() -> Path:
-        with temporary_cookie_file(req.cookies_text) as cookie_path:
+        effective_cookies = (req.cookies_text or "").strip() or get_env_cookies_text()
+        with temporary_cookie_file(effective_cookies) as cookie_path:
             ydl_opts = build_ydl_download_opts(
                 options=opts,
                 output_dir=work_dir,
@@ -179,7 +183,7 @@ async def direct_download(req: DirectDownloadRequest) -> StreamingResponse:
         output_file = await asyncio.to_thread(_download_sync)
     except Exception as exc:
         shutil.rmtree(work_dir, ignore_errors=True)
-        msg = format_friendly_yt_error(str(exc))
+        msg = format_friendly_yt_error(str(exc), is_hosted=IS_HOSTED)
         raise HTTPException(status_code=400, detail=msg or "Download failed") from exc
 
     filename = sanitize_filename(output_file.stem, fallback="download") + output_file.suffix
